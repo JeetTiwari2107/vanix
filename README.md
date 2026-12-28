@@ -2,6 +2,8 @@
 
 Vanix is an experimental local-first study notebook: rich text, multicolor ink, sticky sketches, search, paper styles, editable notebook archives, and optional multilingual speech tooling. This source-only preview is not a production or native mobile release.
 
+Project documentation: [https://jeettiwari2107.github.io/vanix/](https://jeettiwari2107.github.io/vanix/). This documentation site is separate from the local notebook.
+
 ## Run locally
 
 With Python 3.10+ installed, run `python serve.py`, then open http://127.0.0.1:8080/. The server binds only to loopback. No account or API key is required for typing and study tools. Docker is optional (`docker compose up --build`); its image must be available or downloaded. No Docker execution was repeated for this package.

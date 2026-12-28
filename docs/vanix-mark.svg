@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Vanix">
+  <rect width="48" height="48" rx="13" fill="#283f32"/>
+  <path d="M16 13h17v23H16z" fill="#f7d985" stroke="#f7d985" stroke-linejoin="round" stroke-width="2"/>
+  <path d="M20 13v23m4-16h5m-5 5h5m-5 5h3" fill="none" stroke="#283f32" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
