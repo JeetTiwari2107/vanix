@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.training/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+/src/config.js
+source-checksums.local.json
+/artifacts/

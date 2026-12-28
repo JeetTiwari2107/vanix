@@ -1,0 +1,11 @@
+.git
+.training
+.venv
+node_modules
+.env
+.env.*
+**/*.log
+**/__pycache__
+**/*.pyc
+src/config.js
+source-checksums.local.json
