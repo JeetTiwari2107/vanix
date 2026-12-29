@@ -158,9 +158,96 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
   const blocked = () => !awake() || document.hidden || (dialog.tagName==="DIALOG"?dialog.open:!dialog.hidden) || paper.hasAttribute("data-drawing");
   let timer, flight, hint, expire, lastFact="", nextFact=0, lastPlace="", nextPraise=0;
   let sticky, celebrate=false;
+  const visor=pet.querySelector(".visor"), mouth=document.createElement("span");
+  visor.replaceChildren(mouth,pet.querySelector(".sprout"));
+  for(const side of ["left","right"]){
+    const arm=document.createElement("span");
+    arm.className="arm "+side;
+    pet.append(arm);
+  }
+  pet.title="Talk to Vega · drag or use arrow keys to move · shake for a surprise";
+  let hold, suppressClick=false, gazeFrame, recover, dancing;
+  const clamp=(v,low,high)=>Math.max(low,Math.min(high,v));
+  const place=(x,y)=>"translate3d("+clamp(x,1,innerWidth-47)+"px,"+clamp(y,1,innerHeight-47)+"px,0)";
+  function gaze(e){
+    if(pet.hidden||hold||e.pointerType==="touch"||pet.classList.contains("dizzy")||gazeFrame)return;
+    gazeFrame=requestAnimationFrame(()=>{
+      gazeFrame=0;
+      if(pet.hidden||hold)return;
+      const r=pet.getBoundingClientRect(), dx=e.clientX-r.x-23, dy=e.clientY-r.y-23;
+      const distance=Math.hypot(dx,dy);
+      pet.style.setProperty("--look-x",Math.round(3*dx/(distance+30))+"px");
+      pet.style.setProperty("--look-y",Math.round(2*dy/(distance+30))+"px");
+      pet.style.setProperty("--turn",Math.round(15*dx/(distance+40))+"deg");
+      pet.classList.toggle("curious",distance<58);
+    });
+  }
+  function pickUp(){
+    const r=pet.getBoundingClientRect();
+    clearTimeout(timer);
+    flight?.cancel();
+    flight=undefined;
+    pet.classList.remove("running","dance","dizzy","curious");
+    pet.style.transform=place(r.x,r.y);
+    pet.dataset.place="held";
+    return r;
+  }
+  pet.onpointerdown=e=>{
+    if(blocked()||hold||motion.matches||e.button!==0||!e.isPrimary)return;
+    suppressClick=false;
+    const r=pickUp();
+    pet.setPointerCapture(e.pointerId);
+    hold={id:e.pointerId,x:e.clientX,y:e.clientY,ox:r.x-e.clientX,oy:r.y-e.clientY,
+      t:e.timeStamp,vx:0,vy:0,turns:0,last:0};
+    pet.classList.add("held");
+  };
+  pet.onpointermove=e=>{
+    if(!hold||hold.id!==e.pointerId)return;
+    const dx=e.clientX-hold.x,dy=e.clientY-hold.y;
+    if(!suppressClick&&Math.hypot(dx,dy)<5)return;
+    suppressClick=true;
+    const dt=Math.max(8,e.timeStamp-hold.t);
+    const vx=clamp(dx/dt,-2,2),vy=clamp(dy/dt,-2,2);
+    if(Math.hypot(vx,vy)>.32){
+      if(e.timeStamp-hold.last>480)hold.turns=0;
+      if(vx*hold.vx+vy*hold.vy<-.1&&++hold.turns>=2)pet.classList.add("dizzy");
+      Object.assign(hold,{vx,vy,last:e.timeStamp});
+    }
+    Object.assign(hold,{x:e.clientX,y:e.clientY,t:e.timeStamp});
+    pet.style.transform=place(e.clientX+hold.ox,e.clientY+hold.oy);
+    pet.style.setProperty("--swing",Math.round(-vx*14)+"deg");
+  };
+  function drop(e){
+    if(!hold||hold.id!==e.pointerId)return;
+    const {vx,vy,last}=hold;
+    hold=null;
+    pet.classList.remove("held");
+    pet.style.removeProperty("--swing");
+    if(suppressClick){
+      const {x,y}=pet.getBoundingClientRect();
+      const inertia=e.type==="pointerup"&&e.timeStamp-last<90?14:0;
+      const frames=Array.from({length:24},(_,i)=>{
+        const t=i/23, bounce=1-Math.exp(-6*t)*Math.cos(12*t);
+        return {transform:place(x+vx*inertia*bounce,y+(vy*inertia+6)*bounce)};
+      });
+      pet.style.transform=place(x+vx*inertia,y+vy*inertia+6);
+      flight=pet.animate(frames,{duration:500});
+      clearTimeout(recover);
+      recover=setTimeout(()=>pet.classList.remove("dizzy"),1900);
+    }
+    timer=setTimeout(fly,3800);
+  }
+  pet.onpointerup=pet.onlostpointercapture=pet.onpointercancel=drop;
+  pet.onkeydown=e=>{
+    if(hold||blocked()||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
+    e.preventDefault();
+    const r=pickUp(),step=e.shiftKey?36:12;
+    pet.style.transform=place(r.x+step*((e.key==="ArrowRight")-(e.key==="ArrowLeft")),
+      r.y+step*((e.key==="ArrowDown")-(e.key==="ArrowUp")));
+  };
   function mood(name){
     pet.dataset.mood=name;
-    pet.querySelector(".visor").textContent=name==="sad"?"⌢":name==="happy"?"◡":"⌣";
+    mouth.textContent=name==="sad"?"⌢":name==="happy"?"◡":"⌣";
   }
   function dismiss() {
     mood("calm");
@@ -192,7 +279,7 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
   function say(text) {
     clearTimeout(expire);
     mood(text.startsWith("Did you")?"sad":"happy");
-    tip.textContent="Mochi · "+text+"   ×";
+    tip.textContent="Vega · "+text+"   ×";
     tip.hidden=false;
     expire=setTimeout(dismiss,13000);
   }
@@ -205,8 +292,12 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
   function target() {
     const rect=editor.getBoundingClientRect(), nib=pen().getBoundingClientRect();
     const places=[];
+    const controls=Array.from(document.querySelectorAll(
+      ".app-chrome,.top-tools,.activity,.page-status,.mobile-dock,.desk-header,#desk .tools,.find-tools,.paper-dots"
+    ),el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.top<innerHeight&&r.bottom>0);
+    const obstructs=(x,y)=>controls.some(r=>x+46>r.left&&x<r.right&&y+46>r.top&&y<r.bottom);
     function add(kind,x,y) {
-      if(x<2 || x>innerWidth-48 || y<4 || y>innerHeight-50) return;
+      if(x<2 || x>innerWidth-48 || y<4 || y>innerHeight-50 || obstructs(x,y)) return;
       const under=document.elementFromPoint(x+23,y+23);
       if(under?.closest("button, select, summary, input, [role=status], nav, .sticky-note, #scraps")) return;
       if(kind==="explore" && under?.closest("textarea, [contenteditable], a")) return;
@@ -215,7 +306,7 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
     for(const face of document.querySelectorAll(".sticky-face")){
       const r=face.getBoundingClientRect();
       const x=r.left+r.width*.63-23, y=r.top-44;
-      if(x>0 && x<innerWidth-46 && y>4 && y<innerHeight-46 &&
+      if(x>0 && x<innerWidth-46 && y>4 && y<innerHeight-46 && !obstructs(x,y) &&
         !document.elementFromPoint(x+23,y+22)?.closest("button,summary,select,input,nav,.app-chrome"))
         places.push({kind:"sticky",x,y});
     }
@@ -239,29 +330,35 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
       if(width<rect.width) add("word",rect.left+parseFloat(style.paddingLeft)+width/2-23,rect.top+parseFloat(style.paddingTop)-44);
     }
     add("explore",4+Math.random()*Math.max(1,innerWidth-56),12+Math.random()*Math.max(1,innerHeight-76));
-    // A short screen can be entirely occupied by controls. Return to the launcher.
-    if(!places.length) {
-      const dock=home.getBoundingClientRect();
-      if(dock.width && dock.top>=0 && dock.bottom<=innerHeight)
-        return {kind:"dock",x:Math.max(0,dock.left),y:dock.top};
-    }
+    // Keep the static launcher available when a short viewport has no free perch.
+    if(!places.length)return;
     const kinds=[...new Set(places.map(p=>p.kind))];
     const kind=pick(kinds.filter(k=>k!==lastPlace))||kinds[0];
     return pick(places.filter(p=>p.kind===kind));
   }
   function stop() {
     clearTimeout(timer);
+    clearTimeout(recover);
+    clearTimeout(dancing);
+    document.removeEventListener("pointermove",gaze);
+    cancelAnimationFrame(gazeFrame);
+    gazeFrame=0;
+    if(hold&&pet.hasPointerCapture(hold.id))pet.releasePointerCapture(hold.id);
+    hold=null;
+    pet.classList.remove("dance","held","dizzy","curious","running");
+    pet.style.removeProperty("transform");
     flight?.cancel();
     pet.hidden=true;
     home.removeAttribute("data-awake");
   }
   function fly() {
     if(blocked() || motion.matches || !pet.animate) return stop();
-    if(document.activeElement===pet) return;
+    if(hold||pet.matches(":focus-visible")) return;
     const start=(pet.hidden?home:pet).getBoundingClientRect(), end=target();
     if(!end) { stop(); timer=setTimeout(fly,3500); return; }
     stop();
     pet.hidden=false;
+    document.addEventListener("pointermove",gaze,{passive:true});
     home.setAttribute("data-awake","");
     pet.dataset.place=lastPlace=end.kind;
     pet.classList.add("running");
@@ -280,19 +377,19 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
         celebrate=false;
         pet.classList.add("dance");
         mood("happy");
-        setTimeout(()=>pet.classList.remove("dance"),2000);
+        dancing=setTimeout(()=>pet.classList.remove("dance"),2080);
       }
       fact();
       timer=setTimeout(fly,4300+Math.random()*4600);
     };
   }
   function reset() { stop();dismiss();fly();suggest(); }
-  toggle.title=awake()?"Put Mochi to sleep":"Wake Mochi for local hints";
+  toggle.title=awake()?"Put Vega to sleep":"Wake Vega for local hints";
   toggle.disabled=false;
   toggle.onclick=()=>{
     toggle.setAttribute("aria-checked",String(!awake()));
     toggle.textContent=awake()?"On":"Off";
-    toggle.title=awake()?"Put Mochi to sleep":"Wake Mochi for local hints";
+    toggle.title=awake()?"Put Vega to sleep":"Wake Vega for local hints";
     nextFact=0;
 
     reset();
@@ -302,7 +399,7 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
     celebrate=!motion.matches;
     if(dialog.tagName==="DIALOG") dialog.close(); else dialog.hidden=true;
     home.focus({preventScroll:true});
-    if(motion.matches) home.title="Mochi smiles · reduced motion";
+    if(motion.matches) home.title="Vega smiles · reduced motion";
   };
   document.addEventListener("input",event=>{
     if(!event.target.matches(".sticky-sheet"))return;
@@ -316,9 +413,12 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
     say(tint.selectedOptions[0].text+" looks lovely. "+(tint.value.toLowerCase()==="night"?"Light lettering stands out nicely here.":"Try berry ink for headings."));
   });
   tip.onclick=dismiss;
-  pet.onclick=()=>{home.focus();home.click()};
-  pet.onfocus=()=>{clearTimeout(timer);flight?.pause()};
-  pet.onblur=()=>{if(!pet.hidden) timer=setTimeout(fly,600)};
+  pet.onclick=e=>{
+    if(e.detail&&suppressClick){suppressClick=false;return}
+    home.focus({preventScroll:true});home.click();
+  };
+  pet.onfocus=()=>{clearTimeout(timer);if(!hold)flight?.pause()};
+  pet.onblur=()=>{if(!pet.hidden&&!hold){clearTimeout(timer);timer=setTimeout(fly,600)}};
   editor.addEventListener("input",suggest);
   editor.addEventListener("beforeinput",settle);
   document.addEventListener("visibilitychange",reset);
