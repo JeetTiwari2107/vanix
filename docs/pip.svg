@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
 <defs>
- <linearGradient id="shell" x2=".3" y2="1"><stop stop-color="#fffef2"/><stop offset=".7" stop-color="#fff4d6"/><stop offset="1" stop-color="#ddc599"/></linearGradient>
- <linearGradient id="face" x2="0" y2="1"><stop stop-color="#315b52"/><stop offset="1" stop-color="#13392f"/></linearGradient>
+ <linearGradient id="shell" x2=".3" y2="1"><stop stop-color="#fffef2"/><stop offset=".7" stop-color="#ffedf4"/><stop offset="1" stop-color="#e1a9be"/></linearGradient>
+ <linearGradient id="face" x2="0" y2="1"><stop stop-color="#895778"/><stop offset="1" stop-color="#42263f"/></linearGradient>
 </defs>
 <ellipse cx="111" cy="200" rx="67" ry="8" fill="#25412d" opacity=".13"/>
-<g stroke="#173e34" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
-<path d="M94 162Q56 186 69 197Q82 203 103 190M132 165Q156 179 152 195Q145 205 119 191" fill="#628d70"/>
+<g stroke="#652f4a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M94 162Q56 186 69 197Q82 203 103 190M132 165Q156 179 152 195Q145 205 119 191" fill="#dc829e"/>
 <path d="M73 132Q46 199 108 192Q176 196 143 131" fill="url(#shell)"/>
 <path d="M69 144Q44 168 59 175Q70 181 80 160M145 140Q161 148 177 125Q197 120 187 143Q170 175 148 161" fill="url(#shell)"/>
 <path d="M90 154Q112 160 131 153L129 173Q108 186 92 173Z" fill="#75af82"/>

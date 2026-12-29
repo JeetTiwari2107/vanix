@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,nosnippet"><meta name="theme-color" content="#faf8ef">
+<meta name="robots" content="noindex,nofollow,nosnippet"><meta name="theme-color" content="#fff6f8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Vanix · A little room for big ideas</title>
 <meta name="description" content="Try a local-first study notebook with writing, sketches, sticky notes and a little study companion.">
@@ -18,7 +18,7 @@
 <div class="intro">
 <div class="eyebrow"><i></i> Notebook preview</div>
 <h1>A little room<br>for <em>big ideas.</em></h1>
-<p>Write a thought, sketch in the margins and pin what matters. Turn your notes into a quick quiz with Pip, your pocket study buddy.</p>
+<p>Write a thought, sketch in the margins and pin what matters. Let Mochi turn your ideas into maps and your numbers into graphs.</p>
 <div class="actions"><a class="primary" href="#desk">Try two pages <span aria-hidden="true">→</span></a><a href="#editions">About Vanix</a></div>
 <small>This sample is temporary. Use example text only.</small>
 </div>
@@ -42,45 +42,50 @@
 <div class="sample-lines"><b>Germination</b> starts<br>with water.</div>
 <div class="postit"><span>Remember!</span>The root comes<br>out first. <b>♡</b></div>
 </div>
-<div class="pip"><img src="./pip.svg" alt="Pip, a small smiling robot with sprouting leaves"></div>
+<div class="pip"><img src="./pip.svg" alt="Mochi, a small smiling robot with sprouting leaves"></div>
 <div class="spark" aria-hidden="true">✦</div>
 </div>
-<p>Seed practice is a separate example. Only the two notebook pages below are downloaded.</p><div class="samples" role="group" aria-label="Try a sample">
-<button data-mode="write" aria-pressed="true">Write</button><button data-mode="pin" aria-pressed="false">Sticky note</button><button data-mode="quiz" aria-pressed="false">Quiz me</button>
+<p>The seed note is a separate example. Only the two notebook pages below are downloaded.</p><div class="samples" role="group" aria-label="Try a sample">
+<button data-mode="write" aria-pressed="true">Write</button><button data-mode="pin" aria-pressed="false">Sticky note</button>
 </div>
 <p id="sample-help" aria-live="polite">Edit the seed example. It is excluded from downloads.</p>
 </div></section>
 <section id="desk" aria-labelledby="desk-title">
 <div class="desk-header"><h2 id="desk-title" tabindex="-1">My notebook</h2>
 <div class="tools"><button id="download">↓ Download both pages</button><button id="print">Print / PDF</button></div></div>
-<p class="notice">Two temporary pages. Local dictation needs an installed language pack. Keep personal details out. Download before leaving or refreshing.</p>
+<p class="notice">Two temporary pages. Use sample text and download before leaving.</p>
 <div class="book">
 <div class="tools tabs">
 <button id="one" aria-pressed="true">Page 1</button><button id="two" aria-pressed="false">Page 2</button>
 <button id="more" aria-label="Add another page">＋</button>
 <button id="star" aria-pressed="false" aria-label="Favorite this page">☆</button>
-<button id="buddy" aria-label="Ask Pip"><img src="./pip.svg" alt="">Pip</button>
-<button id="wake" role="switch" aria-label="Pip movement and hints" aria-checked="true">On</button>
+<div class="pip-pair"><button id="buddy" aria-label="Ask Mochi"><img src="./pip.svg" alt="">Mochi</button>
+<button id="wake" role="switch" aria-label="Mochi movement and hints" aria-checked="true">On</button></div>
 </div>
 <p id="limit" hidden>That’s both pages. You can still edit and download them. <a href="mailto:jeet21tiwari@gmail.com?subject=Vanix%20access">Contact Jeet for the full app ↗</a></p>
 <div class="tools pens">
 <select id="face" aria-label="Writing style"><option>Sans serif</option><option>Serif</option><option>Journal</option><option>Calligraphy</option><option>Mono</option><option>Rounded</option><option>Book</option></select>
 <select id="size" aria-label="Text size"><option>16</option><option selected>20</option><option>24</option><option>30</option><option>36</option></select>
 <button id="weight" aria-label="Bold" aria-pressed="false"><b>B</b></button><button id="slant" aria-label="Italic" aria-pressed="false"><i>I</i></button>
-<select id="tint" aria-label="Paper color"><option>Cream</option><option>Rose</option><option>Sky</option><option>Mint</option><option>Lilac</option><option>Night</option></select>
+<select id="tint" aria-label="Paper color"><option value="Cream">Vanilla Silk</option><option value="Rose" selected>Rosewater</option><option value="Sky">Cloud Blue</option><option value="Mint">Pear Mist</option><option value="Lilac">Lilac Veil</option><option value="Night">Midnight</option></select>
 <select id="pattern" aria-label="Paper pattern"><option>Ruled</option><option>Grid</option><option>Dots</option><option>Blank</option></select>
-<button id="pin">＋ Sticky</button><button id="pencil" aria-pressed="false">✎ Draw</button><button id="voice" aria-pressed="false">Mic</button>
+<button id="pin">＋ Sticky</button><button id="pencil" aria-pressed="false"><img width="25" height="25" alt=""> Draw</button><button id="voice" aria-pressed="false">Mic</button>
+<button id="translate-picked">Translate selection</button><button id="restore-picked" hidden>Undo translation</button>
 </div>
+<div id="picked-preview" hidden><p id="picked-result" dir="auto" role="status"></p>
+<button id="apply-picked">Replace selection</button><button id="dismiss-picked">Dismiss</button></div>
 <div class="tools" id="brushes" hidden>
-<select id="tool" aria-label="Drawing tool"><option>Pencil</option><option>Marker</option><option>Eraser</option></select>
-<input type="color" aria-label="Ink" id="ink" value="#265947">
-<select id="width" aria-label="Line width"><option>3</option><option>6</option><option>12</option></select>
+<select id="tool" aria-label="Drawing tool"><option>Pen</option><option>Pencil</option><option>Highlighter</option><option>Eraser</option></select>
+<select id="ink" aria-label="Ink"><option value="#222126">Graphite</option><option value="#78365b">Berry</option><option value="#333271">Indigo</option><option value="#387269">Jade</option></select>
+<select id="width" aria-label="Line width"><option value="3">Fine</option></select>
 <button id="undo">Undo</button><button id="redo">Redo</button></div>
-<div id="speaking" hidden><select id="language" aria-label="Dictation language"><option value="en-US">English</option><option value="hi-IN">Hindi</option></select>
+<div id="speaking" hidden><small>Choose spoken English or Hindi. Dictation and translation need installed local packs.</small><select id="language" aria-label="Dictation language"><option value="en-US">English</option><option value="hi-IN">Hindi</option></select>
+<label>Write in <select id="voice-output"><option value="auto">Match page</option><option value="original">Original speech</option><option value="en">English</option><option value="hi">Hindi</option></select></label>
 <button id="listen">Start local dictation</button><span id="spoken" role="status"></span></div>
 <div id="coach" hidden><div class="tools">
 <select id="source" aria-label="Study source"><option>Page</option><option>Sticky</option></select>
-<button id="insights">Insights</button><button id="practice">Quiz me</button><button id="reveal" hidden>Reveal</button><button id="close" aria-label="Close Pip">×</button></div><p id="reply" role="status"></p></div>
+<button id="dance">Dance ♫</button><button id="insights">Insights</button><button id="map">Mind map</button><button id="graph">Graph</button><button id="close" aria-label="Close Mochi">×</button></div><div id="reply" role="status"></div></div>
+<button id="pip-pet" hidden aria-label="Talk to Mochi"><span class="sprout"></span><span class="visor">⌣</span><i></i><i></i></button>
 <button id="whisper" hidden></button>
 <div id="leaf">
 <textarea id="writing" aria-label="Page text" dir="auto" maxlength="12000" placeholder="Write a thought or try 3x + 2 = 14" spellcheck="false"></textarea>
@@ -92,8 +97,8 @@
 </section>
 <section id="editions">
 <div><div class="eyebrow"><i></i> The editions</div><h2>From your desk<br>to your pocket.</h2></div>
-<div class="versions"><article><h3>Browser demo <span>Free</span></h3><p>Sketch, write and quiz yourself on two temporary pages. Dictation needs a supported browser with a ready on-device speech pack. Download both pages before reloading.</p><a href="#desk">Return to the notebook →</a></article>
-<article><h3>Desktop &amp; mobile <span>Planned</span></h3><p>Vanix is in development for Windows, Mac, Android and iPhone. For feedback or questions about access, contact the creator.</p><a class="contact" href="mailto:jeet21tiwari@gmail.com?subject=Vanix%20access">Contact Jeet about Vanix ↗</a></article></div>
+<div class="versions"><article><h3>Browser demo <span>Free</span></h3><p>Sketch, write and map ideas on two temporary pages. Dictation needs a supported browser with a ready on-device speech pack. Download both pages before reloading.</p><a href="#desk">Return to the notebook →</a></article>
+<article><h3>Desktop &amp; mobile <span>Planned</span></h3><p>Vanix is in development for Windows, Mac, Android phones and tablets, iPhone and iPad. For feedback or questions about access, contact the creator.</p><a class="contact" href="mailto:jeet21tiwari@gmail.com?subject=Vanix%20access">Contact Jeet about Vanix ↗</a></article></div>
 </section></main>
 <footer>Vanix · Pocket Studio <a href="#sample">Back to the sample ↑</a></footer>
 </body></html>
