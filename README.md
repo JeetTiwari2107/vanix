@@ -1,8 +1,12 @@
-# Vanix — developer preview
+# Vanix · Two-page notebook demo
 
-Vanix is an experimental local-first study notebook: rich text, multicolor ink, sticky sketches, search, paper styles, editable notebook archives, and optional multilingual speech tooling. This source-only preview is not a production or native mobile release.
+[Open the notebook](https://jeettiwari2107.github.io/vanix/) · [Ask Jeet about the full app](mailto:jeet21tiwari@gmail.com?subject=Vanix%20access)
 
-Project documentation: [https://jeettiwari2107.github.io/vanix/](https://jeettiwari2107.github.io/vanix/). This documentation site is separate from the local notebook.
+Write or sketch on two pages, move sticky notes and meet Vega. Download your pages before leaving. Use sample notes. Dictation depends on your browser, microphone permission and available on-device language packs.
+
+The full application is private and in development. For pricing and availability, email **jeet21tiwari@gmail.com** and mention your device. Planned platforms include iPad, iPhone, Android phones and tablets, Windows and Mac.
+
+The website serves only the demo in `docs/`. The following development notes describe the earlier MIT source preview that remains in this repository. No private app build is included.
 
 ## Run locally
 
