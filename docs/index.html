@@ -1,11 +1,99 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Vanix — A local-first study notebook | Developer preview</title><meta name="description" content="Explore Vanix, an experimental local-first study notebook for text, ink, sticky sketches, search and editable backups. Run the MIT-licensed developer preview locally."><link rel="canonical" href="https://jeettiwari2107.github.io/vanix/"><meta property="og:title" content="Vanix — A local-first study notebook"><meta property="og:description" content="Explore the source-only developer preview. Write, draw and keep your study notes locally."><meta property="og:type" content="website"><meta property="og:url" content="https://jeettiwari2107.github.io/vanix/"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'"><link rel="icon" type="image/svg+xml" href="vanix-mark.svg"><link rel="stylesheet" href="styles.css"></head>
-<body><a class="skip" href="#main">Skip to content</a><header class="shell"><a class="brand" href="#main"><img src="vanix-mark.svg" width="42" height="42" alt=""><span>Vanix</span></a><nav aria-label="Main navigation"><a href="#features">Notebook</a><a href="#start">Run locally</a><a href="#status">Status</a><a class="repo" href="https://github.com/JeetTiwari2107/vanix">GitHub source <span aria-hidden="true">↗</span></a></nav></header>
-<main id="main" class="shell"><section class="hero" aria-labelledby="title"><div class="hero-copy"><span class="eyebrow"><span aria-hidden="true">●</span> OPEN SOURCE · DEVELOPER PREVIEW</span><h1 id="title">A little more<br><em>room to think.</em></h1><p>Vanix brings writing, drawing and studying together in a lightweight local-first notebook. Type a thought, mark it up, sketch alongside it, and keep an editable copy.</p><div class="actions"><a class="button primary" href="#start">Run Vanix locally <span aria-hidden="true">→</span></a><a class="button secondary" href="https://github.com/JeetTiwari2107/vanix">Explore the source</a></div><p class="aside">This is a project documentation site, not a hosted notebook. The experimental app runs on your computer.</p></div><aside class="folio" aria-label="Vanix design principles"><div class="folio-index"><span>VANIX FIELD NOTE</span><span>01 / 03</span></div><div class="folio-body"><span class="small">A NOTEBOOK SHOULD FEEL LIKE...</span><p>Space to<br>make a mark.</p><div class="lines" aria-hidden="true"><i></i><i></i><i></i></div><div class="swatches" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div><div class="folio-foot">Local-first. Thoughtfully bounded. Open to improvement.</div></aside></section>
-<section class="feature-section" id="features" aria-labelledby="features-title"><div class="section-kicker"><span>01 / THE NOTEBOOK</span><h2 id="features-title">Make ideas your own.</h2></div><div class="feature-grid"><article><span class="feature-num">01</span><h3>Write &amp; mark</h3><p>Rich text, colors, calligraphy and paper styles. Draw with separate editable ink and highlighting.</p></article><article><span class="feature-num">02</span><h3>Sketch &amp; connect</h3><p>Sticky notes, small sketches and study tools help organize thoughts without changing your source text.</p></article><article><span class="feature-num">03</span><h3>Find &amp; keep</h3><p>Search saved notes, create sections and export editable archives. Restore a separate copy before relying on it.</p></article></div></section>
-<section class="start-section" id="start" aria-labelledby="start-title"><div><span class="kicker">02 / GETTING STARTED</span><h2 id="start-title">Open it on your own computer.</h2><p>Install Python 3.10 or later and Git if they are not already available. Clone the public source, run the local server and open Vanix in your browser. No account or API key is required for core writing and study tools.</p><a href="https://github.com/JeetTiwari2107/vanix/blob/main/README.md">Read the full local setup guide <span aria-hidden="true">↗</span></a></div><div class="terminal" aria-label="Local setup commands"><span class="terminal-label">TERMINAL · LOCAL ONLY</span><pre><code>git clone https://github.com/JeetTiwari2107/vanix.git
-cd vanix
-python serve.py</code></pre><p>Open <a href="http://127.0.0.1:8080/">http://127.0.0.1:8080/</a> after the local server starts.</p></div></section>
-<section class="status-section" id="status" aria-labelledby="status-title"><div class="section-kicker"><span>03 / TRANSPARENT STATUS</span><h2 id="status-title">An early release, clearly labeled.</h2></div><div class="status-grid"><article><h3><span class="badge">VERIFIED</span> Desktop work</h3><p>Scoped Windows Chrome checks included actual 200% zoom, keyboard and pointer access, and editable synthetic backup/restore. The public source received targeted route and unit checks.</p></article><article><h3><span class="badge pending">EXPERIMENTAL</span> Speech</h3><p>Optional speech tools require explicit preparation and may download external runtime and model assets. Hindi/Hinglish accuracy, real speech latency and device behavior remain unverified.</p></article><article><h3><span class="badge pending">NOT RELEASED</span> Native apps</h3><p>Physical Android and iPhone, stylus input, native packaging, production rollout and broad security certification are not complete. Do not use the preview as your only copy of important notes.</p></article></div></section>
-<section class="privacy" aria-labelledby="privacy-title"><div><span class="kicker">YOUR NOTES, YOUR COPY</span><h2 id="privacy-title">Keep backups private.</h2><p>Vanix keeps note data in your local browser profile in its current implementation. Export editable copies and preserve the originals before experimenting. Do not reopen older builds against the same store. Optional speech uses external dependencies; review the model and security notes first.</p></div><ul><li><a href="https://github.com/JeetTiwari2107/vanix/blob/main/SECURITY.md">Security &amp; privacy <span aria-hidden="true">↗</span></a></li><li><a href="https://github.com/JeetTiwari2107/vanix/blob/main/THIRD-PARTY.md">Runtime &amp; model notices <span aria-hidden="true">↗</span></a></li><li><a href="https://github.com/JeetTiwari2107/vanix/blob/main/LICENSE">MIT license <span aria-hidden="true">↗</span></a></li></ul></section></main>
-<footer class="shell"><span>Vanix · Source-only developer preview by Jeet Tiwari.</span><a href="https://jeet-tiwari-portfolio.pages.dev/">Creator portfolio <span aria-hidden="true">↗</span></a><a href="https://github.com/JeetTiwari2107/vanix">GitHub repository <span aria-hidden="true">↗</span></a></footer></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,nosnippet"><meta name="theme-color" content="#faf8ef">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Vanix · A little room for big ideas</title>
+<meta name="description" content="Try a local-first study notebook with writing, sketches, sticky notes and a little study companion.">
+<link rel="icon" href="./vanix-mark.svg"><link rel="stylesheet" href="./demo.css">
+<script type="module" src="./src/demo.js"></script>
+</head>
+<body id="top">
+<header><a class="brand" href="#top"><img src="./vanix-mark.svg" alt="">Vanix</a>
+<nav aria-label="Main"><a href="#sample">Playground</a><a href="#editions">Desktop &amp; mobile</a></nav>
+<a class="open" href="#desk">Try demo <span aria-hidden="true">↗</span></a></header>
+<main>
+<section class="hero">
+<div class="intro">
+<div class="eyebrow"><i></i> Notebook preview</div>
+<h1>A little room<br>for <em>big ideas.</em></h1>
+<p>Write a thought, sketch in the margins and pin what matters. Turn your notes into a quick quiz with Pip, your pocket study buddy.</p>
+<div class="actions"><a class="primary" href="#desk">Try two pages <span aria-hidden="true">→</span></a><a href="#editions">About Vanix</a></div>
+<small>This sample is temporary. Use example text only.</small>
+</div>
+<div id="sample" class="playground">
+<div class="scene">
+<div class="sheet">
+<div class="binding"></div>
+<div class="subject">Biology &nbsp; / &nbsp; Field notes <b>01</b></div>
+<h2>How seeds grow</h2>
+<svg class="plant" viewBox="0 0 400 144" aria-hidden="true" fill="none" stroke="#345d43" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M25 106q35-5 79 0m46-1q51-5 84-1m41 2q41-6 99-1" stroke="#845e39"/>
+<path fill="#d99a55" stroke="#80512d" d="M46 98q-16-25 17-27q32 4 12 24q-20 15-29 3Z"/>
+<path d="M55 84q9 1 12-7M179 101q11 11-3 28m5-17 10 6m-12 4-9 1m149-22q12 22 1 33m3-22 13 11m-13 0-12 7" stroke="#946744"/>
+<path fill="#e3ac65" stroke="#80512d" d="M171 98q-16-22 10-25q21 0 21 20q-8 10-31 5Z"/>
+<path d="M182 87q-24-44 9-51m128 65q-1-48 9-78m-6 51-22-19m26-12 23-18" stroke-width="4"/>
+<path fill="#a8c878" d="M190 36q8-24 38-10q-9 21-38 10Zm-3 1q-24 7-36-15q24-6 36 15ZM322 71q-42 7-53-36q43 0 53 36Z"/>
+<path fill="#77ac74" d="M326 44q1-38 50-36q-6 40-50 36Zm-2 22q20-28 50-13q-10 26-50 13ZM325 39Q295 38 294 7q30 0 31 32Z"/>
+<path d="m287 49 31 20m12-29 30-22M329 65l26-7m-48-39 15 17"/>
+<path stroke="#a57c43" stroke-width="2" d="M103 65q16-13 33-8m-6-7 7 7-9 5m96 4q13-10 33-5m-6-7 7 8-10 4"/>
+</svg>
+<div class="sample-lines"><b>Germination</b> starts<br>with water.</div>
+<div class="postit"><span>Remember!</span>The root comes<br>out first. <b>♡</b></div>
+</div>
+<div class="pip"><img src="./pip.svg" alt="Pip, a small smiling robot with sprouting leaves"></div>
+<div class="spark" aria-hidden="true">✦</div>
+</div>
+<p>Seed practice is a separate example. Only the two notebook pages below are downloaded.</p><div class="samples" role="group" aria-label="Try a sample">
+<button data-mode="write" aria-pressed="true">Write</button><button data-mode="pin" aria-pressed="false">Sticky note</button><button data-mode="quiz" aria-pressed="false">Quiz me</button>
+</div>
+<p id="sample-help" aria-live="polite">Edit the seed example. It is excluded from downloads.</p>
+</div></section>
+<section id="desk" aria-labelledby="desk-title">
+<div class="desk-header"><h2 id="desk-title" tabindex="-1">My notebook</h2>
+<div class="tools"><button id="download">↓ Download both pages</button><button id="print">Print / PDF</button></div></div>
+<p class="notice">Two temporary pages. Local dictation needs an installed language pack. Keep personal details out. Download before leaving or refreshing.</p>
+<div class="book">
+<div class="tools tabs">
+<button id="one" aria-pressed="true">Page 1</button><button id="two" aria-pressed="false">Page 2</button>
+<button id="more" aria-label="Add another page">＋</button>
+<button id="star" aria-pressed="false" aria-label="Favorite this page">☆</button>
+<button id="buddy" aria-label="Ask Pip"><img src="./pip.svg" alt="">Pip</button>
+<button id="wake" role="switch" aria-label="Pip movement and hints" aria-checked="true">On</button>
+</div>
+<p id="limit" hidden>That’s both pages. You can still edit and download them. <a href="mailto:jeet21tiwari@gmail.com?subject=Vanix%20access">Contact Jeet for the full app ↗</a></p>
+<div class="tools pens">
+<select id="face" aria-label="Writing style"><option>Sans serif</option><option>Serif</option><option>Journal</option><option>Calligraphy</option><option>Mono</option><option>Rounded</option><option>Book</option></select>
+<select id="size" aria-label="Text size"><option>16</option><option selected>20</option><option>24</option><option>30</option><option>36</option></select>
+<button id="weight" aria-label="Bold" aria-pressed="false"><b>B</b></button><button id="slant" aria-label="Italic" aria-pressed="false"><i>I</i></button>
+<select id="tint" aria-label="Paper color"><option>Cream</option><option>Rose</option><option>Sky</option><option>Mint</option><option>Lilac</option><option>Night</option></select>
+<select id="pattern" aria-label="Paper pattern"><option>Ruled</option><option>Grid</option><option>Dots</option><option>Blank</option></select>
+<button id="pin">＋ Sticky</button><button id="pencil" aria-pressed="false">✎ Draw</button><button id="voice" aria-pressed="false">Mic</button>
+</div>
+<div class="tools" id="brushes" hidden>
+<select id="tool" aria-label="Drawing tool"><option>Pencil</option><option>Marker</option><option>Eraser</option></select>
+<input type="color" aria-label="Ink" id="ink" value="#265947">
+<select id="width" aria-label="Line width"><option>3</option><option>6</option><option>12</option></select>
+<button id="undo">Undo</button><button id="redo">Redo</button></div>
+<div id="speaking" hidden><select id="language" aria-label="Dictation language"><option value="en-US">English</option><option value="hi-IN">Hindi</option></select>
+<button id="listen">Start local dictation</button><span id="spoken" role="status"></span></div>
+<div id="coach" hidden><div class="tools">
+<select id="source" aria-label="Study source"><option>Page</option><option>Sticky</option></select>
+<button id="insights">Insights</button><button id="practice">Quiz me</button><button id="reveal" hidden>Reveal</button><button id="close" aria-label="Close Pip">×</button></div><p id="reply" role="status"></p></div>
+<button id="whisper" hidden></button>
+<div id="leaf">
+<textarea id="writing" aria-label="Page text" dir="auto" maxlength="12000" placeholder="Write a thought or try 3x + 2 = 14" spellcheck="false"></textarea>
+<canvas id="drawing" width="1200" height="800" aria-label="Drawing surface"></canvas>
+</div>
+<div id="scraps"></div>
+</div>
+<p id="feedback" role="status"></p>
+</section>
+<section id="editions">
+<div><div class="eyebrow"><i></i> The editions</div><h2>From your desk<br>to your pocket.</h2></div>
+<div class="versions"><article><h3>Browser demo <span>Free</span></h3><p>Sketch, write and quiz yourself on two temporary pages. Dictation needs a supported browser with a ready on-device speech pack. Download both pages before reloading.</p><a href="#desk">Return to the notebook →</a></article>
+<article><h3>Desktop &amp; mobile <span>Planned</span></h3><p>Vanix is in development for Windows, Mac, Android and iPhone. For feedback or questions about access, contact the creator.</p><a class="contact" href="mailto:jeet21tiwari@gmail.com?subject=Vanix%20access">Contact Jeet about Vanix ↗</a></article></div>
+</section></main>
+<footer>Vanix · Pocket Studio <a href="#sample">Back to the sample ↑</a></footer>
+</body></html>
