@@ -1,4 +1,6 @@
-# Third-party runtime and model notices
+# Historical runtime and model notices
+
+These notices describe the earlier MIT source preview retained in Git history. The current two-page demo uses browser capabilities and local assets. The dependencies listed below are absent from the current demo.
 
 Vanix source is MIT licensed. Optional speech uses external assets at runtime; no external package content, model weights or datasets are bundled or relicensed here.
 
