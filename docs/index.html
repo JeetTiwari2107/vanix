@@ -75,23 +75,34 @@
 <div id="picked-preview" hidden><p id="picked-result" dir="auto" role="status"></p>
 <button id="apply-picked">Replace selection</button><button id="dismiss-picked">Dismiss</button></div>
 <div class="tools" id="brushes" hidden>
-<select id="tool" aria-label="Drawing tool"><option>Pen</option><option>Pencil</option><option>Highlighter</option><option>Eraser</option></select>
+<div id="drawing-tools" role="group" aria-label="Drawing tool">
+<button data-tool="pen"><img width="27" height="27" alt="">Pen</button>
+<button data-tool="pencil"><img width="27" height="27" alt="">Pencil</button>
+<button data-tool="highlight"><img width="27" height="27" alt="">Highlighter</button>
+<button data-tool="erase"><img width="27" height="27" alt="">Eraser</button>
+</div>
+<div class="brush-options">
 <select id="ink" aria-label="Ink"><option value="#222126">Graphite</option><option value="#78365b">Berry</option><option value="#333271">Indigo</option><option value="#387269">Jade</option></select>
 <select id="width" aria-label="Line width"><option value="3">Fine</option></select>
-<button id="undo">Undo</button><button id="redo">Redo</button></div>
+<button id="undo" aria-label="Undo" title="Undo">↶</button><button id="redo" aria-label="Redo" title="Redo">↷</button>
+<button id="finish-drawing">Done</button></div></div>
 <div id="speaking" hidden><small>Choose spoken English or Hindi. Dictation and translation need installed local packs.</small><select id="language" aria-label="Dictation language"><option value="en-US">English</option><option value="hi-IN">Hindi</option></select>
 <label>Write in <select id="voice-output"><option value="auto">Match page</option><option value="original">Original speech</option><option value="en">English</option><option value="hi">Hindi</option></select></label>
 <button id="listen">Start local dictation</button><span id="spoken" role="status"></span></div>
 <div id="coach" hidden><div class="tools">
-<select id="source" aria-label="Study source"><option>Page</option><option>Sticky</option></select>
-<button id="dance">Dance ♫</button><button id="insights">Insights</button><button id="map">Mind map</button><button id="graph">Graph</button><button id="close" aria-label="Close Vega">×</button></div><div id="reply" role="status"></div></div>
+<select id="source" aria-label="Study source"><option>Page</option><option>Sticky</option><option disabled>Selection</option></select>
+<button id="dance">Dance ♫</button><button id="insights">Insights</button><button id="map">Mind map</button><button id="graph">Graph</button><button id="table">Table</button><button id="replay" hidden>Last hint</button><button id="close" aria-label="Close Vega">×</button></div><div id="reply" role="status"></div></div>
 <button id="pip-pet" hidden aria-label="Talk to Vega"><span class="sprout"></span><span class="visor">⌣</span><i></i><i></i></button>
-<button id="whisper" hidden></button>
+<aside id="whisper" hidden aria-label="Vega’s thought" aria-live="polite"></aside>
 <div id="leaf">
 <textarea id="writing" aria-label="Page text" dir="auto" maxlength="12000" placeholder="Write a thought or try 3x + 2 = 14" spellcheck="false"></textarea>
 <canvas id="drawing" width="1200" height="800" aria-label="Drawing surface"></canvas>
-</div>
 <div id="scraps"></div>
+</div>
+<div id="study-selection" class="tools" hidden>
+<span>Selected text</span><button id="map-picked">Mind map</button><button id="graph-picked">Graph</button><button id="table-picked">Table</button>
+</div>
+<div id="pin-tools"></div>
 </div>
 <p id="feedback" role="status"></p>
 </section>

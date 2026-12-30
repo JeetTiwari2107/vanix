@@ -109,7 +109,7 @@ function swatches(select, colors) {
   const group = document.createElement("div");
   group.className = "paper-dots";
   group.setAttribute("role","group");
-  group.setAttribute("aria-label","Paper color");
+  group.setAttribute("aria-label",select.getAttribute("aria-label"));
   select.hidden = true;
   (select.closest("label") || select).after(group);
   const caption=document.createElement("span");
@@ -151,13 +151,20 @@ export function relatedFacts(text) {
   ].filter(([pattern])=>pattern.test(text.slice(-2000))).map(([,fact])=>fact);
 }
 
-function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
+function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog,thoughtFor) {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const pick = items => items[Math.floor(Math.random()*items.length)];
   const awake = () => toggle.getAttribute("aria-checked")==="true";
   const blocked = () => !awake() || document.hidden || (dialog.tagName==="DIALOG"?dialog.open:!dialog.hidden) || paper.hasAttribute("data-drawing");
   let timer, flight, hint, expire, lastFact="", nextFact=0, lastPlace="", nextPraise=0;
   let sticky, celebrate=false;
+  const replay=document.getElementById("replay");
+  let lastThought;
+  function forget(){
+    dismiss();
+    replay.hidden=true;
+    lastThought=null;
+  }
   const visor=pet.querySelector(".visor"), mouth=document.createElement("span");
   visor.replaceChildren(mouth,pet.querySelector(".sprout"));
   for(const side of ["left","right"]){
@@ -258,11 +265,13 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
   }
   function suggest(event) {
     sticky=event?.target?.matches(".sticky-sheet")?event.target:null;
-    dismiss();
+    forget();
     if(blocked()) return;
     hint=setTimeout(()=>{
       if(blocked()) return;
       const text=sticky?.isConnected ? sticky.value : read(), tail=text.length>2000 ? text.slice(-2001).replace(/^[^\n]*(?:\n|$)/,"") : text;
+      const thought=thoughtFor(sticky?.isConnected?sticky:editor,tail);
+      if(thought)return say(thought.text,thought.actions);
       const idea=suggestion(tail);
       if(idea) say(idea);
       else {
@@ -276,13 +285,38 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
       }
     },850);
   }
-  function say(text) {
-    clearTimeout(expire);
-    mood(text.startsWith("Did you")?"sad":"happy");
-    tip.textContent="Vega · "+text+"   ×";
-    tip.hidden=false;
-    expire=setTimeout(dismiss,13000);
+  function renderThought(target,thought) {
+    target.textContent="Vega · "+thought.text;
+    for(const [label,action] of thought.actions){
+      const button=document.createElement("button");
+      button.textContent=label;
+      button.onclick=()=>{
+        if(thought!==lastThought||!awake())return;
+        forget();
+        action();
+      };
+      target.append(button);
+    }
   }
+  function expireSoon(){
+    clearTimeout(expire);
+    expire=setTimeout(()=>{
+      const reading=tip.matches(":focus-within") ||
+        (matchMedia("(hover: hover)").matches && tip.matches(":hover"));
+      if(!reading)dismiss();
+    },2000);
+  }
+  function say(text,actions=[]) {
+    mood(text.startsWith("Did you")?"sad":"happy");
+    lastThought={text,actions};
+    replay.hidden=false;
+    renderThought(tip,lastThought);
+    tip.hidden=false;
+    expireSoon();
+  }
+  tip.onpointerleave=tip.onfocusout=expireSoon;
+  tip.onkeydown=e=>{if(e.key==="Escape"){dismiss();home.focus()}};
+  replay.onclick=()=>{if(awake()&&lastThought)renderThought(document.getElementById("reply"),lastThought)};
   function fact(sample) {
     if(!tip.hidden || Date.now()<nextFact || blocked()) return;
     const facts=relatedFacts(sample ?? (sticky?.isConnected ? sticky.value : read())).filter(x=>x!==lastFact);
@@ -383,7 +417,7 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
       timer=setTimeout(fly,4300+Math.random()*4600);
     };
   }
-  function reset() { stop();dismiss();fly();suggest(); }
+  function reset() { stop();dismiss();fly(); }
   toggle.title=awake()?"Put Vega to sleep":"Wake Vega for local hints";
   toggle.disabled=false;
   toggle.onclick=()=>{
@@ -391,7 +425,7 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
     toggle.textContent=awake()?"On":"Off";
     toggle.title=awake()?"Put Vega to sleep":"Wake Vega for local hints";
     nextFact=0;
-
+    forget();
     reset();
   };
   document.getElementById("dance").onclick=()=>{
@@ -412,14 +446,13 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
     dismiss();
     say(tint.selectedOptions[0].text+" looks lovely. "+(tint.value.toLowerCase()==="night"?"Light lettering stands out nicely here.":"Try berry ink for headings."));
   });
-  tip.onclick=dismiss;
+  tip.onclick=e=>{if(e.target===tip)dismiss()};
   pet.onclick=e=>{
     if(e.detail&&suppressClick){suppressClick=false;return}
     home.focus({preventScroll:true});home.click();
   };
   pet.onfocus=()=>{clearTimeout(timer);if(!hold)flight?.pause()};
   pet.onblur=()=>{if(!pet.hidden&&!hold){clearTimeout(timer);timer=setTimeout(fly,600)}};
-  editor.addEventListener("input",suggest);
   editor.addEventListener("beforeinput",settle);
   document.addEventListener("visibilitychange",reset);
   motion.addEventListener("change",reset);
@@ -433,7 +466,12 @@ function roamingPip(pet,toggle,home,tip,editor,read,pen,paper,dialog) {
   new MutationObserver(reset).observe(paper,{attributes:true,attributeFilter:["data-drawing"]});
   new MutationObserver(reset).observe(dialog,{attributes:true,attributeFilter:["open","hidden"]});
   reset();
-  return suggest;
+  function pinHint(color){
+    if(blocked())return;
+    say(color==="Honey"?"Try a top corner for a reminder. Rose stands out for deadlines.":
+      "Tuck this into a free corner. Mint is lovely for follow-ups.");
+  }
+  return {suggest,forget,pinHint};
 }
 
 
@@ -464,7 +502,7 @@ function pinMovement(card, handle, board, sheet, note, commit, reorder, report) 
     if (position) note.position = position;
     else delete note.position;
     paint();
-    if (commit()) report(position ? "Sticky moved. Press Home on the handle to reset." : "Sticky returned to the tray.");
+    if (commit()) report(position ? "Sticky moved. Press Home on the handle to reset." : "Sticky returned to its starting point.");
   }
   const directions = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] };
   function nudge(dx, dy) {
@@ -671,13 +709,11 @@ function stickyLayout(card, note) {
   card.style.setProperty("--sticky-width", width + "px");
   card.style.setProperty("--sticky-height", (note.height ?? 155) + "px");
   const height = face.offsetHeight;
-  const radians = note.tilt * Math.PI / 180;
-  const cosine = Math.abs(Math.cos(radians)), sine = Math.abs(Math.sin(radians));
-  const span = width * cosine + height * sine;
-  const room = Math.max(1, card.parentElement.clientWidth - 16);
+  // Reserve one stable pivot for a full turn, including any sketch or photo.
+  const span = Math.ceil(Math.hypot(width, height));
+  const room = Math.max(1, card.parentElement.clientWidth - 12);
   const scale = Math.min(1, room / span);
-  card.style.setProperty("--sticky-space", Math.ceil(Math.min(room, Math.max(180, span))) + "px");
-  card.style.setProperty("--sticky-rise", Math.ceil((width * sine + height * cosine) * scale) + "px");
+  card.style.setProperty("--sticky-space", Math.min(room, span) + "px");
   card.style.setProperty("--sticky-scale", String(scale));
   card.style.setProperty("--sticky-tilt", note.tilt + "deg");
 }
@@ -694,14 +730,13 @@ function setupStickyFace(card, note, save, report) {
   turn.className = "sticky-turn";
   turn.type = "button";
   turn.textContent = "↻";
-  turn.title = "Drag to rotate. Tap for a quarter turn. Use arrow keys for fine adjustments.";
+  turn.title = "Drag to rotate, tap to straighten or use the arrow keys.";
   turn.setAttribute("aria-label", "Rotate sticky note");
   turn.setAttribute("aria-description", turn.title);
   card.querySelector(".sticky-move").after(turn);
   let drag, moved;
   function rotate(value) {
-    const angle = Math.round(value);
-    tilt.value = (angle + 540) % 360 - 180;
+    tilt.value = ((value % 360) + 360) % 360;
     tilt.dispatchEvent(new Event("input"));
   }
   turn.onkeydown = event => {
@@ -709,7 +744,7 @@ function setupStickyFace(card, note, save, report) {
     event.preventDefault();
     rotate(event.key === "Home" ? 0 : note.tilt + (["ArrowLeft","ArrowDown"].includes(event.key) ? -1 : 1));
   };
-  turn.onclick = event => { if (!moved || !event.detail) rotate(note.tilt + 90); };
+  turn.onclick = event => { if (!moved || !event.detail) rotate(0); };
   turn.onpointerdown = event => {
     if (!event.isPrimary || event.button !== 0) return;
     turn.setPointerCapture(event.pointerId);
@@ -805,7 +840,6 @@ function setupSketch(card, note, save, report) {
     draw(stroke);
     commit();
   }
-  if (strokes.length) panel.open = true;
   strokes.forEach((stroke, index) => draw(stroke, colors[index]));
   undo.disabled = !strokes.length;
   redo.disabled = true;
@@ -846,7 +880,7 @@ function setupSketch(card, note, save, report) {
       Math.round(Math.max(0, Math.min(sketchHeight, local.y)))];
   }
   surface.addEventListener("pointerdown", event => {
-    if (active || event.button !== 0) return;
+    if (!panel.open || active || event.button !== 0) return;
     if (strokes.length >= maxSketchStrokes) {
       report("The sticky sketch is full. Undo a stroke or add another sticky.");
       return;
@@ -1001,8 +1035,8 @@ function groupTopics(lines) {
 }
 // Two fixed sheets in memory, with no account or notebook database.
 const get = id => document.getElementById(id);
-const inputs = ["face","size","tint","pattern","ink","width","tool"];
-const fresh = () => ({text:"",pins:[],strokes:[],redo:[],star:false,weight:false,slant:false,
+const inputs = ["face","size","tint","pattern","ink","width"];
+const fresh = () => ({text:"",pins:[],strokes:[],redo:[],star:false,weight:false,slant:false,tool:"Pen",
   ...Object.fromEntries(inputs.map(id=>[id,get(id).value]))});
 const pages = [fresh(),fresh()];
 const writing = get("writing"), canvas = get("drawing"), ctx = canvas.getContext("2d");
@@ -1010,12 +1044,22 @@ const fonts = ["system-ui,sans-serif","Georgia,serif","'Segoe Print',cursive","'
 const colors = ["#fffdf5","#fff1f1","#edf7ff","#eff5e8","#f7f1ff","#252f32"];
 const pressed = (id,b) => get(id).setAttribute("aria-pressed",String(b));
 let generation=0;
-let page = pages[0], stroke, recognition, frame;
+let page = pages[0], stroke, recognition, frame, vega;
 [...get("face").options].forEach((opt,i)=>opt.style.fontFamily=fonts[i]);
 const syncColor=swatches(get("tint"),colors);
+const brushes=[...get("drawing-tools").children];
+for(const button of brushes)button.onclick=()=>{
+ if(stroke)return;
+ page.tool=button.textContent;
+ stylePage();
+};
 function stylePage(){
  syncColor();
- const tool={Pen:"pen",Pencil:"pencil",Highlighter:"highlight",Eraser:"erase"}[page.tool];
+ const tool=brushes.find(button=>button.textContent===page.tool).dataset.tool;
+ for(const button of brushes){
+  button.setAttribute("aria-pressed",String(button.dataset.tool===tool));
+  button.querySelector("img").src=brushArt(button.dataset.tool,page.ink);
+ }
  page.width=brushWidths(get("width"),tool,page.width);
  get("ink").hidden=tool==="erase";
  get("pencil").querySelector("img").src=brushArt(tool,page.ink);
@@ -1043,19 +1087,50 @@ function stylePage(){
 // The standalone exporter includes pinMovement and setupSketch from sticky-notes.js.
 const pinPainters = [];
 const pinObserver = new ResizeObserver(()=>requestAnimationFrame(()=>pinPainters.forEach(paint=>paint())));
+function selectPin(card) {
+ const active=get("scraps").querySelector("[data-selected]");
+ if(active===card)return;
+ if(active){
+  active.removeAttribute("data-selected");
+  const tools=get(active.dataset.tools);
+  tools.hidden=true;
+  tools.querySelector("details").open=false;
+  tools.querySelector(".pin-steps").hidden=true;
+  active.querySelector(".sticky-move").setAttribute("aria-expanded","false");
+  active.removeAttribute("data-sketch");
+ }
+ if(card){
+  card.dataset.selected="";
+  get(card.dataset.tools).hidden=false;
+ }
+}
+function focusPin(event){
+ if(!event.target.closest("#pin-tools"))selectPin(event.target.closest("#scraps>div"));
+}
+document.addEventListener("pointerdown",focusPin);
+document.addEventListener("focusin",focusPin);
+get("desk").addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&event.target.closest("#pin-tools,#scraps"))writing.focus();
+});
 function renderPins(){
  pinObserver.disconnect();
  pinPainters.length=0;
  pinObserver.observe(get("leaf"));
  pinObserver.observe(get("scraps"));
  get("scraps").replaceChildren();
+ get("pin-tools").replaceChildren();
  page.pins.forEach((pin,i)=>{
   const wrap=document.createElement("div"),field=document.createElement("textarea"),color=document.createElement("select");
   field.spellcheck=false;field.value=pin.text;field.maxLength=1200;field.placeholder="Remember…";field.setAttribute("aria-label","Sticky "+(i+1));
   field.oninput=()=>{page.visual=null;pin.text=field.value;clearReply()};
   for(const name of ["Honey","Rose","Sky","Mint","Lilac"])color.add(new Option(name,name));
   color.setAttribute("aria-label","Sticky color");color.value=pin.color;
-  color.onchange=()=>{pin.color=color.value;wrap.style.setProperty("--sticky-tint",["#fff0b8","#ffdae4","#dae8fc","#d5eadf","#e9ddff"][color.selectedIndex])};
+  const tints=["#fff0b8","#ffdae4","#dae8fc","#d5eadf","#e9ddff"];
+  color.onchange=()=>{
+   pin.color=color.value;
+   wrap.style.setProperty("--sticky-tint",tints[color.selectedIndex]);
+   vega.pinHint(pin.color);
+  };
   const handle=document.createElement("button");
   handle.type="button";handle.textContent="⠿";handle.className="sticky-move";
   handle.setAttribute("aria-label","Move sticky "+(i+1));
@@ -1076,9 +1151,16 @@ function renderPins(){
   setupStickyFont(font,field,pin,()=>{});
   const frame=document.createElement("section"),tilt=document.createElement("input");
   frame.className="sticky-surface";field.className="sticky-sheet";frame.append(field);
-  tilt.type="range";tilt.name="tilt";tilt.min="-180";tilt.max="180";tilt.hidden=true;
-  pin.tilt??=-3;tilt.value=pin.tilt;
-  tilt.oninput=()=>{pin.tilt=Number(tilt.value);stickyLayout(wrap,pin)};
+  tilt.type="range";tilt.name="tilt";tilt.min="0";tilt.max="360";tilt.step="0.5";
+  const angle=document.createElement("label"),degree=document.createElement("span");
+  pin.tilt??=357;tilt.value=pin.tilt;
+  tilt.oninput=()=>{
+   pin.tilt=Number(tilt.value);
+   degree.textContent=tilt.value+"°";
+   tilt.setAttribute("aria-valuetext",degree.textContent);
+   wrap.style.setProperty("--sticky-tilt",pin.tilt+"deg");
+  };
+  tilt.oninput();
   color.onchange();wrap.append(handle,color,font,tilt,frame,panel);get("scraps").append(wrap);
   const report=message=>{get("feedback").textContent=message};
   setupSketch(wrap,pin,()=>true,report);
@@ -1086,6 +1168,18 @@ function renderPins(){
   stickyLayout(wrap,pin);
   pinPainters.push(()=>stickyLayout(wrap,pin));
   pinPainters.push(pinMovement(wrap,handle,get("scraps"),get("leaf"),pin,()=>true,null,report));
+  const tools=document.createElement("section"),done=document.createElement("button");
+  tools.className="tools";
+  tools.id=wrap.dataset.tools="pin-options-"+i;
+  tools.setAttribute("aria-label","Sticky "+(i+1)+" tools");
+  tools.hidden=true;
+  angle.append("Rotate ",tilt,degree);
+  done.textContent="Done";done.onclick=()=>writing.focus();
+  panel.ontoggle=()=>wrap.toggleAttribute("data-sketch",panel.open);
+  tools.append(color,font,angle,wrap.querySelector(".sticky-images"),panel,wrap.querySelector(".pin-steps"),done);
+  get("pin-tools").append(tools);
+  swatches(color,tints);
+  wrap.append(handle,wrap.querySelector(".sticky-turn"));
   pinObserver.observe(wrap);
  });
 }
@@ -1151,7 +1245,7 @@ function clearReply(){
 }
 function show(i){
  if(recognition||stroke){get("feedback").textContent="Finish drawing or stop dictation before switching.";return}
- cancelVoice();resetSelection();
+ cancelVoice();resetSelection();clearStudySelection();vega?.forget();
  const changing=page!==pages[i];
  page=pages[i];writing.value=page.text;
  for(const id of inputs)get(id).value=page[id];
@@ -1165,24 +1259,55 @@ get("more").onclick=()=>{get("limit").hidden=false;get("limit").querySelector("a
 for(const id of inputs)get(id).onchange=()=>{page[id]=get(id).value;stylePage()};
 for(const id of ["weight","slant","star"])get(id).onclick=()=>{page[id]=!page[id];stylePage()};
 get("pencil").onclick=()=>drawing(get("brushes").hidden);
-get("pin").onclick=()=>{
+get("finish-drawing").onclick=()=>{drawing(false);get("pencil").focus()};
+function addPin(text=""){
  if(page.pins.length>=4){get("feedback").textContent="Four stickies per demo page.";return}
- page.pins.push({text:"",color:"Honey"});renderPins();get("scraps").lastChild.querySelector("textarea").focus();
-};
+ clearStudySelection();
+ vega.forget();
+ page.pins.push({text,color:"Honey"});renderPins();get("scraps").lastChild.querySelector("textarea").focus();
+ vega.pinHint("Honey");
+}
+get("pin").onclick=()=>addPin();
 writing.oninput=()=>{
- page.visual=null;page.text=writing.value;clearReply();suggestNow();
+ page.visual=null;page.text=writing.value;clearReply();vega.suggest();
 };
 get("buddy").onclick=()=>{
  get("coach").hidden=!get("coach").hidden;clearReply();
  get("reply").textContent="I can spot repeated words, check simple English and solve a calculation on the last line.";
 };
 get("close").onclick=()=>{get("coach").hidden=true;get("buddy").focus();clearReply()};
-const selected=()=>get("source").value==="Page"?page.text:page.pins.map(p=>p.text).join("\n");
+const source=get("source"),selectionOption=source.options[2];
+let studyField;
+function clearStudySelection(){
+ if(source.value==="Selection")source.value=studyField===writing?"Page":"Sticky";
+ studyField=null;
+ selectionOption.disabled=true;
+ get("study-selection").hidden=true;
+}
+function trackSelection(event){
+ const field=event.target;
+ if(!field.matches("#writing,.sticky-sheet")||!field.isConnected)return;
+ if(event.type==="selectionchange"&&document.activeElement!==field)return;
+ clearStudySelection();
+ if(field.selectionStart===field.selectionEnd)return;
+ studyField=field;
+ selectionOption.disabled=false;
+ source.value="Selection";
+ get("study-selection").hidden=false;
+}
+for(const type of ["select","selectionchange","focusin","keyup","pointerup","input"])
+ get("leaf").addEventListener(type,trackSelection);
+function selected(){
+ if(source.value==="Selection")return studyField?.isConnected?
+  studyField.value.slice(studyField.selectionStart,studyField.selectionEnd):"";
+ return source.value==="Page"?page.text:page.pins.map(p=>p.text).join("\n");
+}
 get("source").onchange=clearReply;
 get("insights").onclick=()=>{clearReply();get("reply").textContent=inspectWriting(selected())};
-function visualize(kind){
+function visualize(kind,sample=selected()){
  clearReply();
- const lines=splitNote(selected()), chart=kind==="graph";
+ page.visual=null;
+ const lines=splitNote(sample), chart=kind!=="map";
  const groups=chart?numericGroups(lines,""):groupTopics(lines);
  const reply=get("reply");
  if(!groups.length){
@@ -1190,13 +1315,30 @@ function visualize(kind){
   return;
  }
  const view=document.createElement("div");
- view.className=chart?"bars":"branches";
+ view.className=kind==="table"?"values":chart?"bars":"branches";
  const heading=document.createElement("strong");
- heading.textContent=chart?"Values by unit":"Mind map";
+ heading.textContent=kind==="table"?"Data table":chart?"Values by unit":"Mind map";
  view.append(heading);
  let shown=0,total=0;
  for(const group of groups)total+=group.entries.length;
  for(const group of groups.slice(0,12)){
+  if(kind==="table"){
+   const table=document.createElement("table");
+   table.createCaption().textContent=group.label;
+   const head=table.createTHead().insertRow();
+   for(const title of ["Label","Value"]){
+    const th=document.createElement("th");th.scope="col";th.textContent=title;head.append(th);
+   }
+   const body=table.createTBody();
+   for(const item of group.entries.slice(0,24)){
+    const row=body.insertRow();
+    row.insertCell().textContent=item.label;
+    row.insertCell().textContent=item.value;
+    shown++;
+   }
+   view.append(table);
+   continue;
+  }
   const branch=document.createElement("div"), label=document.createElement("b");
   label.textContent=group.label;branch.append(label);
   const max=chart?group.entries.reduce((n,e)=>Math.max(n,Math.abs(e.value)),0)||1:1;
@@ -1213,12 +1355,21 @@ function visualize(kind){
   }
   view.append(branch);
  }
- view.append("Showing "+shown+" of "+total+(chart?" labeled values · bars show magnitude":" ideas"));
+ view.append("Showing "+shown+" of "+total+(kind==="table"?" labeled values":chart?" labeled values · bars show magnitude":" ideas"));
  reply.append(view);
  page.visual=view.cloneNode(true);
 }
-get("map").onclick=()=>visualize("map");
-get("graph").onclick=()=>visualize("graph");
+for(const kind of ["map","graph","table"]){
+ get(kind).onclick=()=>visualize(kind);
+ get(kind+"-picked").onclick=()=>{
+ if(!studyField?.isConnected)return clearStudySelection();
+ source.value="Selection";
+ get("coach").hidden=false;
+ visualize(kind);
+ get(kind).focus();
+ get("coach").scrollIntoView({block:"nearest"});
+ };
+}
 let translation, restore, voiceController;
 function pageLanguage(text){
  const sample=text.slice(-600);
@@ -1422,8 +1573,68 @@ get("download").onclick=()=>{
 get("print").onclick=()=>{document.querySelector("#print-pages")?.remove();document.body.append(exportSheets());window.print()};
 window.addEventListener("afterprint",()=>document.querySelector("#print-pages")?.remove());
 
+// Hints only propose edits. Keep their closures in memory for the current page.
+function thoughtFor(field,tail){
+ const last=tail.trimEnd().split("\n").at(-1).trim();
+ if(!last)return null;
+ const current=page,before=field.value;
+ const action=(label,apply)=>[label,()=>{
+  if(page!==current||!field.isConnected||field.value!==before||field.readOnly||recognition){
+   get("feedback").textContent="Check the note and try again after editing or dictation.";
+   return;
+  }
+  clearReply();
+  apply();
+ }];
+ const x=solveLinear(last),value=x===null?calculate(last):x;
+ if(value!==null){
+  const result=x===null?"≈ "+value:"x ≈ "+x;
+  return {text:result,actions:[action("Insert answer",()=>{
+   const end=before.trimEnd().length;
+   const start=x===null?before.slice(0,end).replace(/\s*=$/,"").length:end;
+   const insert=(x===null?" ":"  →  ")+result;
+   if(before.length-end+start+insert.length>field.maxLength){
+    get("feedback").textContent="Not enough room to insert the answer.";return;
+   }
+   field.setRangeText(insert,start,end,"end");
+   field.dispatchEvent(new Event("input",{bubbles:true}));
+   field.focus();
+  })]};
+ }
+ if(field===writing&&page.pins.length<4&&last.length<=1200&&
+    /^(?:important|remember|deadline|todo|key point|ज़रूरी|याद रखें)\s*[:：-]\s*\S/iu.test(last)){
+  return {text:"Keep this last line in sight?",actions:[
+   action("Pin it",()=>addPin(last)),
+   action("Select line",()=>{
+    const end=before.trimEnd().length;
+    field.focus();
+    field.setSelectionRange(end-last.length,end);
+   })
+  ]};
+ }
+ if(numericGroups(splitNote(tail),"").reduce((n,g)=>n+g.entries.length,0)>=2){
+  return {text:"Compare these numbers?",actions:["graph","table"].map(kind=>
+   action(kind==="graph"?"Graph":"Table",()=>{
+    get("coach").hidden=false;
+    const {selectionStart:start,selectionEnd:end}=field;
+    visualize(kind,start===end?before:before.slice(start,end));
+    get(kind).focus();
+    get("coach").scrollIntoView({block:"nearest"});
+   }))};
+ }
+ if(field!==writing){
+  const card=field.closest("[data-tools]");
+  const color=get(card.dataset.tools).querySelector('[aria-label="Sticky color"]');
+  const next=color.value==="Mint"?"Rose":"Mint";
+  return {text:"Try "+next+" for contrast. Drag the grip to move this note.",actions:[
+   action("Use "+next,()=>{
+    color.value=next;color.dispatchEvent(new Event("change"));field.focus();
+   })]};
+ }
+ return null;
+}
 document.body.append(get("pip-pet"));
-const suggestNow=roamingPip(get("pip-pet"),get("wake"),get("buddy"),get("whisper"),writing,
- ()=>page.text,()=>get("pencil"),get("leaf"),get("coach"));
+vega=roamingPip(get("pip-pet"),get("wake"),get("buddy"),get("whisper"),writing,
+ ()=>page.text,()=>get("pencil"),get("leaf"),get("coach"),thoughtFor);
 
 }
