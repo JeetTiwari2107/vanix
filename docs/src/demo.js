@@ -956,7 +956,7 @@ function setInkCursor(surface, {tool, color}) {
 
 const simplify = text => text.normalize("NFC").replace(/\s+/gu, " ").trim();
 const identity = text => simplify(text).toLowerCase();
-const splitNote = text => text.split(/\n+|[!?।。！？]+|(?<!\d)\.|\.(?!\d)/u)
+const splitNote = text => text.split(/\n+|[!?।。！？]+|\.(?![\p{Nd}.,])/u)
   .map(part => part.trim()).filter(Boolean);
 const entry = (label, quote, detail = "") => ({ label, detail, quote });
 
@@ -966,8 +966,20 @@ function numericTokens(text) {
       /[٠-٩]/u.test(digit) ? 0x660 : 0x6f0;
     return String(digit.codePointAt(0) - start);
   });
-  return Array.from(ascii.matchAll(/(?<![\d.,])[-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?!\d)/gu),
-    match => ({ text: match[0], index: match.index, value: Number(match[0].replaceAll(",", "").replace("−", "-")) }));
+  // Consume the entire numeric run before validating it. Never salvage
+  // a prefix or suffix from a malformed comma group.
+  const result = [];
+  for (const match of ascii.matchAll(/[-−+]?[.,]?\d[\d.,]*/gu)) {
+    const raw = match[0];
+    const text = raw.replace(/[.,]$/u, "");
+    const index = match.index;
+    if (/[-−+.,]/u.test(ascii[index - 1] || "") ||
+        !/^[-−+]?(?:(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d+)?|\.\d+)$/u.test(text)) return [];
+    const value = Number(text.replaceAll(",", "").replace("−", "-"));
+    if (!Number.isFinite(value) || Math.abs(value) > Number.MAX_SAFE_INTEGER) return [];
+    result.push({ text, index, value });
+  }
+  return result;
 }
 
 const categories = [
@@ -1002,10 +1014,10 @@ function numericGroups(lines, prompt) {
     if (tokens.length !== 1) continue;
     const [{ index, text, value }] = tokens;
     const before = quote.slice(0, index).trim().replace(/[\s:=–—]+$/u, "");
-    const after = quote.slice(index + text.length).trim();
-    const unit = after.match(/^(?:%|[\p{L}\p{M}][\p{L}\p{M}\s]{0,24})$/u)?.[0] ||
-      before.match(/[$₹€£]$/u)?.[0] || "";
-    if (!before || !Number.isFinite(value) || (after && !unit)) continue;
+    const after = quote.slice(index + text.length).trim().replace(/[.,]$/u, "");
+    if (!before || !Number.isFinite(value)) continue;
+    if (after && !/^(?:%|[\p{L}\p{M}][\p{L}\p{M}\s]{0,24})$/u.test(after)) continue;
+    const unit = after || before.match(/[$₹€£]$/u)?.[0] || "";
     const groupKey = identity(unit);
     if (!groups.has(groupKey)) groups.set(groupKey, { label: unit || "Unit unspecified", entries: [] });
     groups.get(groupKey).entries.push({ ...entry(before, quote), value, unit });
